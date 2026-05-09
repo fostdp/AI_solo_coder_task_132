@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>摩斯密码破译游戏</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>摩斯密码破译</h1>
+      <p class="subtitle">Morse Code Trainer & Game</p>
+    </header>
+
+    <div id="start-screen" class="screen active">
+      <div class="mode-selection">
+        <h2>选择模式</h2>
+        <div class="mode-grid">
+          <div class="mode-card" data-mode="decode">
+            <div class="mode-icon">🎧</div>
+            <h3>破译模式</h3>
+            <p>听摩斯密码，翻译出原文</p>
+            <span class="mode-badge">经典</span>
+          </div>
+          <div class="mode-card" data-mode="encode">
+            <div class="mode-icon">📡</div>
+            <h3>发报模式</h3>
+            <p>按键发送摩斯密码</p>
+            <span class="mode-badge">新</span>
+          </div>
+          <div class="mode-card" data-mode="learn">
+            <div class="mode-icon">📚</div>
+            <h3>学习模式</h3>
+            <p>字母表对照练习</p>
+            <span class="mode-badge">新</span>
+          </div>
+          <div class="mode-card" data-mode="chat">
+            <div class="mode-icon">💬</div>
+            <h3>在线传信</h3>
+            <p>两人实时摩斯通信</p>
+            <span class="mode-badge">新</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="leaderboard-section">
+        <h3>排行榜 TOP 10</h3>
+        <div id="scores-list" class="scores-list">
+          <p class="loading">加载中...</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="decode-screen" class="screen">
+      <div class="game-header">
+        <div class="header-left">
+          <button class="back-btn" data-target="start">← 返回</button>
+          <span class="screen-title">破译模式</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="label">分数</span><span id="score" class="value">0</span></div>
+          <div class="stat"><span class="label">正确</span><span id="correct" class="value">0</span></div>
+          <div class="stat"><span class="label">连击</span><span id="streak" class="value">0</span></div>
+          <div class="stat timer"><span class="label">时间</span><span id="timer" class="value">2:00</span></div>
+        </div>
+      </div>
+
+      <div class="decode-container">
+        <div class="player-info-row">
+          <label for="player-name-decode">你的名字：</label>
+          <input type="text" id="player-name-decode" placeholder="Player" maxlength="20">
+          <button id="start-decode-btn" class="btn primary">开始游戏</button>
+        </div>
+
+        <div class="morse-display">
+          <div class="light-container"><div id="morse-light" class="morse-light"></div></div>
+          <div id="morse-text" class="morse-text"><span class="placeholder">点击开始游戏</span></div>
+        </div>
+
+        <div class="game-controls">
+          <div class="input-section">
+            <input type="text" id="answer-input" placeholder="输入你听到的单词..." autocomplete="off" disabled>
+            <button id="submit-btn" class="btn primary" disabled>提交</button>
+          </div>
+          <div class="action-buttons">
+            <button id="play-btn" class="btn secondary" disabled><span class="icon">🔊</span> 重听</button>
+            <button id="next-btn" class="btn secondary" disabled><span class="icon">⏭️</span> 跳过</button>
+          </div>
+        </div>
+        <div id="feedback" class="feedback hidden"></div>
+      </div>
+    </div>
+
+    <div id="encode-screen" class="screen">
+      <div class="game-header">
+        <div class="header-left">
+          <button class="back-btn" data-target="start">← 返回</button>
+          <span class="screen-title">发报模式</span>
+        </div>
+      </div>
+
+      <div class="encode-container">
+        <div class="target-word-section">
+          <div class="label">目标单词</div>
+          <div class="target-word" id="encode-target-word">点击开始</div>
+          <div class="target-morse" id="encode-target-morse">...</div>
+        </div>
+
+        <div class="morse-display">
+          <div class="light-container"><div id="encode-light" class="morse-light"></div></div>
+        </div>
+
+        <div class="encode-controls">
+          <button id="morse-btn" class="morse-btn">
+            <span class="btn-hint">按住发送</span>
+          </button>
+          <div class="morse-input-display">
+            <div class="label">你的摩斯码</div>
+            <div class="morse-display-text" id="encode-morse-output"></div>
+            <div class="morse-display-text decoded" id="encode-decoded-output"></div>
+          </div>
+          <div class="encode-actions">
+            <button id="encode-space-btn" class="btn secondary">空格</button>
+            <button id="encode-letter-btn" class="btn secondary">下一字</button>
+            <button id="encode-clear-btn" class="btn secondary">清除</button>
+            <button id="encode-check-btn" class="btn primary">提交</button>
+          </div>
+        </div>
+
+        <div class="encode-stats">
+          <div class="stat"><span class="label">得分</span><span id="encode-score" class="value">0</span></div>
+          <div class="stat"><span class="label">已完成</span><span id="encode-completed" class="value">0</span></div>
+        </div>
+
+        <div class="encode-start">
+          <button id="start-encode-btn" class="btn primary large">开始练习</button>
+        </div>
+        <div id="encode-feedback" class="feedback hidden"></div>
+      </div>
+    </div>
+
+    <div id="learn-screen" class="screen">
+      <div class="game-header">
+        <div class="header-left">
+          <button class="back-btn" data-target="start">← 返回</button>
+          <span class="screen-title">学习模式</span>
+        </div>
+      </div>
+
+      <div class="learn-container">
+        <div class="learn-tabs">
+          <button class="tab-btn active" data-tab="alphabet">字母表</button>
+          <button class="tab-btn" data-tab="practice">练习</button>
+        </div>
+
+        <div id="alphabet-tab" class="tab-content active">
+          <div class="alphabet-grid" id="alphabet-grid"></div>
+        </div>
+
+        <div id="practice-tab" class="tab-content">
+          <div class="practice-container">
+            <div class="practice-target">
+              <div class="label">请发送这个字符</div>
+              <div class="target-char" id="practice-target">-</div>
+              <div class="target-morse-small" id="practice-hint">（点击显示提示）</div>
+            </div>
+            <div class="morse-display">
+              <div class="light-container"><div id="practice-light" class="morse-light"></div></div>
+            </div>
+            <div class="practice-controls">
+              <button id="practice-btn" class="morse-btn">
+                <span class="btn-hint">按住发送</span>
+              </button>
+              <div class="practice-output">
+                <div class="label">你的摩斯码</div>
+                <div class="practice-morse" id="practice-output">-</div>
+              </div>
+              <div class="practice-actions">
+                <button id="practice-check-btn" class="btn primary">检查</button>
+                <button id="practice-next-btn" class="btn secondary">下一个</button>
+                <button id="practice-clear-btn" class="btn secondary">清除</button>
+              </div>
+            </div>
+            <div class="practice-stats">
+              <div class="stat"><span class="label">正确</span><span id="practice-correct" class="value">0</span></div>
+              <div class="stat"><span class="label">错误</span><span id="practice-wrong" class="value">0</span></div>
+              <div class="stat"><span class="label">连续</span><span id="practice-streak" class="value">0</span></div>
+            </div>
+            <div id="practice-feedback" class="feedback hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="chat-screen" class="screen">
+      <div class="game-header">
+        <div class="header-left">
+          <button class="back-btn" data-target="start" id="chat-back-btn">← 返回</button>
+          <span class="screen-title">在线传信</span>
+        </div>
+        <div class="room-info" id="room-info" style="display:none">
+          <span>房间号: </span><span id="room-id-display" class="room-id">-</span>
+          <span> | 角色: </span><span id="role-display" class="role">-</span>
+          <span> | 对方: </span><span id="partner-display" class="partner">-</span>
+        </div>
+      </div>
+
+      <div class="chat-container">
+        <div id="chat-join-section" class="chat-join">
+          <div class="chat-option">
+            <h3>创建房间</h3>
+            <p>作为编码器发送摩斯密码</p>
+            <input type="text" id="encoder-name" placeholder="你的名字">
+            <button id="create-room-btn" class="btn primary">创建房间</button>
+          </div>
+          <div class="chat-option">
+            <h3>加入房间</h3>
+            <p>作为解码器接收摩斯密码</p>
+            <input type="text" id="decoder-name" placeholder="你的名字">
+            <input type="text" id="room-id-input" placeholder="房间号 (6位)" maxlength="6">
+            <button id="join-room-btn" class="btn primary">加入房间</button>
+          </div>
+        </div>
+
+        <div id="chat-waiting" class="chat-waiting" style="display:none">
+          <div class="waiting-content">
+            <div class="waiting-icon">⏳</div>
+            <h3>等待对方加入...</h3>
+            <p>将房间号分享给朋友</p>
+            <div class="room-id-large" id="waiting-room-id">ABC123</div>
+            <button id="cancel-room-btn" class="btn secondary">取消</button>
+          </div>
+        </div>
+
+        <div id="chat-game" class="chat-game" style="display:none">
+          <div id="encoder-panel" class="encoder-panel" style="display:none">
+            <div class="panel-title">编码器 - 发送摩斯密码</div>
+            <textarea id="encoder-text-input" placeholder="输入要发送的文字..." rows="2"></textarea>
+            <div class="encoder-preview">
+              <div class="label">摩斯码预览</div>
+              <div id="encoder-morse-preview" class="morse-preview">- . ... -</div>
+            </div>
+            <div class="morse-display">
+              <div class="light-container"><div id="chat-light" class="morse-light"></div></div>
+            </div>
+            <div class="encoder-controls">
+              <button id="encoder-play-btn" class="btn secondary">预览声音</button>
+              <button id="encoder-send-btn" class="btn primary">发送给对方</button>
+            </div>
+            <div class="chat-messages" id="encoder-messages">
+              <div class="chat-label">消息记录</div>
+              <div id="encoder-message-list" class="message-list"></div>
+            </div>
+          </div>
+
+          <div id="decoder-panel" class="decoder-panel" style="display:none">
+            <div class="panel-title">解码器 - 接收并翻译</div>
+            <div class="morse-display">
+              <div class="light-container"><div id="chat-light-decoder" class="morse-light"></div></div>
+              <div id="chat-morse-display" class="morse-text"><span class="placeholder">等待接收...</span></div>
+            </div>
+            <div class="decoder-input">
+              <input type="text" id="decoder-answer-input" placeholder="输入你翻译的内容..." autocomplete="off">
+              <button id="decoder-submit-btn" class="btn primary">提交答案</button>
+            </div>
+            <div class="chat-messages" id="decoder-messages">
+              <div class="chat-label">消息记录</div>
+              <div id="decoder-message-list" class="message-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="chat-error" class="chat-error hidden"></div>
+      </div>
+    </div>
+
+    <div id="end-screen" class="screen">
+      <div class="result-card">
+        <h2>游戏结束！</h2>
+        <div class="final-stats">
+          <div class="final-stat"><span class="final-label">最终得分</span><span id="final-score" class="final-value">0</span></div>
+          <div class="final-stat"><span class="final-label">正确单词</span><span id="final-correct" class="final-value">0</span></div>
+          <div class="final-stat"><span class="final-label">最高连击</span><span id="final-streak" class="final-value">0</span></div>
+        </div>
+        <div id="save-status" class="save-status hidden"></div>
+        <div class="end-buttons">
+          <button id="play-again-btn" class="btn primary">再玩一次</button>
+          <button id="back-home-btn" class="btn secondary">返回首页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="words.js"></script>
+  <script src="morse.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

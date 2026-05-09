@@ -1,0 +1,15 @@
+{
+  "name": "morse-code-decoder-game",
+  "version": "2.0.0",
+  "description": "Morse Code Decoder Game - Multiple modes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "ws": "^8.16.0"
+  }
+}
